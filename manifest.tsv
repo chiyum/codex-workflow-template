@@ -89,3 +89,14 @@ install	workflows/DECISION_LOG.md	workflows/DECISION_LOG.md
 install	workflows/development-workflow.md	workflows/development-workflow.md
 install	workflows/effort-routing.md	workflows/effort-routing.md
 install	workflows/rapid-change-workflow.md	workflows/rapid-change-workflow.md
+install	workflows/ACCEPTANCE_EVIDENCE.md	workflows/ACCEPTANCE_EVIDENCE.md
+install	workflows/DESIGN_FLOW.md	workflows/DESIGN_FLOW.md
+install	workflows/DESIGN_MOTION.md	workflows/DESIGN_MOTION.md
+install	workflows/DESIGN_QUALITY.md	workflows/DESIGN_QUALITY.md
+install	workflows/EXTERNAL_SPEC_PROTOCOL.md	workflows/EXTERNAL_SPEC_PROTOCOL.md
+install	workflows/LANE_PROTOCOL.md	workflows/LANE_PROTOCOL.md
+install	workflows/METRICS_RETRO.md	workflows/METRICS_RETRO.md
+install	workflows/PLANNING_HANDOFF.md	workflows/PLANNING_HANDOFF.md
+install	workflows/README.md	workflows/README.md
+install	workflows/REVIEW_CALIBRATION.md	workflows/REVIEW_CALIBRATION.md
+install	workflows/STATE_PROTOCOL.md	workflows/STATE_PROTOCOL.md

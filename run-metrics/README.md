@@ -1,3 +1,9 @@
+# run-metrics 使用指引
+
+新任務依 [共用制度](../workflows/METRICS_RETRO.md) 執行。下方保留舊版格式供歷史任務查閱，不覆蓋新制度。
+
+---
+
 # run-metrics v2
 
 任務結束時以本地解析 Codex JSONL，量測 token、reasoning、agent spawn/reuse、fork、risk lane、驗收與 verdict。collector 同時支援現行 `event_msg.token_count`／`turn_context`／`sub_agent_activity`／`response_item.custom_tool_call` 與 legacy `message.usage`。

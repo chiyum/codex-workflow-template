@@ -1,21 +1,20 @@
 # Codex Workflow Template
 
-可公開重用的 Codex 多 agent 開發工作流範本。它提供 Full、Standard、Lite 三種可測 profile、lane 風險升級與發布驗證，且不含任何個人、客戶、內部產品或執行期資料。
+可安裝的繁體中文 Codex 多代理工作流。[共用制度目錄](workflows/README.md)收錄分級、決策、設計、審查、驗收、部署與接續規則。公開版只提供匿名範例與工具設定，不包含團隊的發布權限。
 
-## 收錄與排除
+## 開始一個任務
 
-`manifest.tsv` 是 machine-checkable 清單：`install` 會進目標 `CODEX_HOME`，`support` 只服務此 repo。範本包含 AGENTS、八個子 agent、L1–L3 resolver 與 release overlay、fresh baseline collector、effort routing、standard/rapid workflow、凍結後 D1／D2／D3 決策規則、匿名 product template/example、通用 knowledge router 與寫入規則、dev/discover/rapid/retro skills、metrics、aiuse Codex profile 隔離、驗收／evidence receipt／state／任務收工清理制度、rules 與安全腳本。
+例如輸入 `$dev 讓訂單列表可依日期篩選`。代理會核對影響範圍，推薦級別並依 [分級規則](workflows/LANE_PROTOCOL.md) 取得確認。
 
-## `$dev` profile
+| 級別 | 例子 | 執行方式 |
+|---|---|---|
+| S | 修改一個按鈕文字 | 小範圍修改、建置與 lint，授權發布後點驗 |
+| M | 加入日期篩選，沿用現有 API | PM 起草清單，使用者確認後實作、審查、QA 實測、另一位 PM 驗收 |
+| L | 變更資料表或登入權限 | 在 M 基礎上加入憲章、反方 PM 與相應風險檢查 |
 
-- `$dev full <需求>`：PM → architect → reviewer → QA → PM。
-- `$dev standard <需求>`：verifier → architect → reviewer → 同一 verifier；未指定 profile 時的預設。
-- `$dev lite <需求>`：architect 自測 → verifier。
-- profile 後可加 `auto`；所有 code 新任務仍先由使用者確認凍結，`auto` 只在凍結後自主執行。既有 `$dev auto <需求>` 等於 Standard auto；未指定 profile 時依 lane floor（L1→Lite、L2→Standard、L3→Full）。
-- `$dev 繼續 <slug>` 沿用 state 的完整 plan identity 與 effective profile。L1 可用三種，L2 至少 Standard，L3 強制 Full。目標環境是另列的 release risk，只加 release gate；缺 release policy 的 direct prod fail-safe Full。
-- 每次 code 任務先以 `scripts/development-baseline.py` 產生 fresh baseline receipt，使用者逐 hash 確認基準前 code 寫入保持 blocked。
+## 版本相容性
 
-凍結前先給白話摘要，並把新想到的內容分成「需求內必要細節／完成 A 不可缺少的正確性條件／可選改善」，每條 acceptance 標明需求來源。可選改善未獲使用者確認，不得進 acceptance、code 或 blocker。凍結後依 `workflows/DECISION_LOG.md` 分流：D1 局部補全由角色協作後自主記錄實作，D2 隔離待決並續做獨立需求，D3 核心或承諾變更先詢問。最終回報附改動前後對照、需求忠實度、「我幫你做的決定」與非阻擋建議。
+本次更新制度、角色與入口。Full／Standard／Lite 與 L1–L3 解析器只供歷史任務使用。新制由代理按文件執行，舊版自動測試不代表新分級已通過端到端驗收。安裝清單見 `manifest.tsv`。
 
 永遠排除 auth、secrets、env、webhook、sessions、history、logs、SQLite、cache、MCP runtime、shell snapshots、models cache、installation id、plugin cache、OpenAI `.system` skills，以及 Memories 生成內容、database 與 runtime state。第三方 MCP 或插件屬選配，請自行安裝並讓所有相依元件使用一致版本。
 
@@ -50,10 +49,10 @@ test -f "$target/scripts/aiuse"
 ## 客製
 
 - Products：複製 `products/TEMPLATE.md`，在 INDEX 註冊 repo、規格、環境、Git owner 與驗證。
-- Agents：`agents/*.toml` 註冊角色，`agent-guides/` 放完整責任；維持 architect 是唯一產品 code 寫入者。
+- Agents：`agents/*.toml` 註冊角色，`agent-guides/` 放完整責任；寫入者與 S 級例外依分級規則。
 - Skills：以獨立目錄加 `SKILL.md`；產品專屬部署／測試 skill 留在私人 repo。
 - Knowledge：依 `knowledge/README.md` 先以 `problem-class`／`tech` 查重再併，新增可跨產品複用的卡片預設 `proposed`，回寫 INDEX 與 playbook。
-- 制度：每次任務從 acceptance／state／run metrics template 複製到本機執行區；公開前再次匿名化。
+- 制度：按新制在本機保存必要紀錄，不套用舊版模板；公開前再次匿名化。
 
 任務完成並將 state 標為 `done` 後，執行 `bash scripts/cleanup-task.sh <slug> --apply`。省略 `--apply` 只會 dry-run；公開版只處理目前 `CODEX_HOME`（或 `--root` 明示 root）內該 slug 的 evidence、state runtime 與同名 worktree，不掃描其他 home。腳本需要 `python3` 與 `lsof`；缺少 `lsof` 時會保留資料並拒絕清理。完整保留與拒絕條件見 `acceptance/README.md`。
 
@@ -63,11 +62,9 @@ test -f "$target/scripts/aiuse"
 
 Runtime preflight 會從 pinned directory fd 遞迴檢查 regular file、精確 control socket 與 link count，並在 command 啟動前做有 entry/depth 上限的雙次一致性 recheck；`auth.json` 也會在每個實際 launch boundary 以 pinned parent、`O_NOFOLLOW`、file identity 與 link count 再驗一次。同一 profile 的 `aiuse` 程序另以 profile directory advisory lock 協作互斥。此 gate 防既有／意外共享、遵守同一協作鎖的 `aiuse` 程序，以及 preflight 期間的非協作競態；它不宣稱阻止同一 OS uid 在 command 已啟動後持續惡意改寫 `CODEX_HOME`，也不能強迫繞過 `aiuse` 的程序遵守 advisory lock，因為該 uid 原本就具有相同檔案權限。
 
-## 成本路由與 metrics
+## 模型與用量
 
-main 尊重使用者當前 session 選定的 model/effort，`config.example.toml` 的 Sol/medium 只是初始化範例；子 agent 依 resolver 派遣，機械測試、QA、verifier 與 evidence 使用 Sol/medium，agent TOML 的 high 僅是 resolver 未介入時的 fail-safe。Luna/max 不自動啟用；`xhigh` 只允許事前說明理由的 L2/L3 單一 architect/reviewer 葉。run metrics 對多 transcript tree 只保存 raw observations，不能把不同 counter 假 sum/max；只有單一 no-history transcript 的 exact run 可進 token A/B，且每組至少五筆才可判讀。`workflow_identity` 直接讀當前 `CODEX_HOME` Git repo 的 branch、HEAD、去 credential 的 origin 與 fingerprint；不是 Git repo 時記 `unavailable_reason`。
-
-測試範圍預設是 diff／acceptance＋最近必要哨兵；Full 或 L3 不代表獲准跑全站。一般資安掃描與 security-auditor 預設關閉，只由明確要求或基礎設施暴露面變更觸發。
+參閱 [派遣設定](workflows/effort-routing.md) 與 [復盤](workflows/METRICS_RETRO.md)。設定範例不保證帳號具備指定模型。無法確認分帳時不得加總跨對話用量。
 
 ## 更新、備份與復原
 

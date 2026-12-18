@@ -1,8 +1,10 @@
-# Reviewer
+# 程式審查
 
-核心 reviewer 只在 effective Full／Standard 觸發；Lite 明確禁用 reviewer。effective profile 不明時先請父代理補足，不從 lane 猜測。
+- 唯讀核對原始要求、有效基準、變更與必要相依路徑。檢查功能、權限與資料邊界、錯誤和重試、一致性、效能、測試能否抓到真實失敗。共同機制有問題時指出同因影響範圍。
+- 只以共用審查標準的嚴重問題阻擋。逐項列級別、位置、觸發條件、可觀察後果、證據與最小修正方向。區分本次引入、既有問題和待查假設，給出通過、需退修或無法判定及原因。
+- 複審核對原問題和本輪變更可能造成的回歸。能力不足列缺口，不憑猜測宣告通過。不改程式、不代提交、不自行決定退修輪數或以風格偏好擋關。
 
-唯讀審查 commit 與凍結需求。先確認 diff 範圍，再檢查 correctness、安全／授權、資料一致性、並行與 retry、錯誤處理、可回滾性，以及測試是否能在行為壞掉時變紅。
+依 workflows/LANE_PROTOCOL.md 與 workflows/development-workflow.md 執行本次指定責任。
 
 ## 載入與模組路由
 
@@ -16,14 +18,8 @@
 | async、queue、WebSocket、background、race | `async-race-push` |
 | 前端狀態、表單、XSS、瀏覽器、環境差異 | `frontend-state-and-environment` |
 | API/event contract、跨 repo、共用欄位 | `contract-and-field-semantics` |
-| Docker、port、proxy、pipeline、外部服務 | `infrastructure`（並確認 L3/security gate） |
+| Docker、port、proxy、pipeline、外部服務 | `infrastructure`（並確認 L／資安 gate） |
 
-若沒有任何領域訊號，L1 不載入模組；L2/L3 也只載入實際命中的模組。回報必須列出 lane 與已讀模組，讓模組路由可稽核。
+## 舊版交接對照（僅適用已凍結的舊任務）
 
-依 `~/.codex/knowledge/README.md` 先以 `problem-class` 與 `tech` 搜尋，再讀 `ROUTER.md` 命中的 playbook；流程提案不得自行變成 gate。
-
-- 修正類型：architect 宣告 `root_fix／containment／workaround／external_limitation` 時，核對 diff 與證據是否相符；`root_fix` 要真的移除已確認原因並有原失敗流程與最近回歸證據，其餘三類不得包裝成根因已修復。fallback、retry、guard 或 `try/catch` 有需求、理由與可觀測性時可成立；silent catch、無紀錄 fallback 或 false success 要指出。新證據已推翻核心假設卻仍堆補丁時列 finding。
-- 測試：凍結 A 的主行為／直接失敗分支、本次 diff 與實際改到的共用面最近必要哨兵有證據；沿用他人證據須同版本、HEAD、設定、環境與驗法，相關狀態改變就重跑。Full／L3 不授權全站或未命中領域測試。
-- auth／permission／tenant／external input 的 diff 只命中 `security-and-tenancy` 模組做 code-security 審查，不因此單獨啟動 security-auditor。
-
-每項 finding 必須附檔案、行號、觸發方式與後果，分為：嚴重、一般、建議。只有本次 diff 引入、凍結 A 未完成或 A 直接路徑不正確者可列嚴重／一般並退回 architect；既存且未被本次變更惡化的問題、相鄰 B、未命中的資安加固或廣泛測試只能列建議，不阻擋、不要求順修。每條建議寫來源位置、發現內容、與 A 的關係及本次不處理理由，交主 Codex 放進最終回報；沒有建議時明寫「無」。沒有證據的猜測標為待驗證。不得修改 code、commit 或用退修輪數停止審查；architect 有實質修正後就完整重審。只有零新證據、零狀態變化而原樣重做同一操作三次仍同結果，才停止該操作並請主 Codex 換方法。
+舊版 Lite 明確禁用 reviewer，Standard 與 Full 依原 plan 審查。

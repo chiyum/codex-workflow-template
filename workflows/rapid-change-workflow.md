@@ -1,6 +1,6 @@
 # 現場急修工作流（rapid v1）
 
-本流程只處理明確 `$rapid` 觸發、可回滾、可快速驗證、邊界唯一的 local/dev Bug 或小型修改。它使用獨立 `~/.codex/rapid/` state、acceptance、evidence，不繼承標準五步驟，也不得因「小改／緊急／L1」自動啟動。
+本流程只處理明確 `$rapid` 觸發、可回滾、可快速驗證、邊界唯一的 local/dev Bug 或小型修改。它使用獨立 `~/.codex/rapid/` state、acceptance、evidence，不繼承標準五步驟，也不得因「小改／緊急」自動啟動。
 
 ## 適用性 gate
 
@@ -10,7 +10,7 @@
 
 ## Model／agent 政策
 
-- 使用 `workflow-profile.py` 的 L1 profile：architect/reviewer `gpt-5.6-sol / medium / bounded`，QA `gpt-5.6-sol / medium / none`，PM evidence audit `gpt-5.6-sol / medium / none`。
+- 模型與強度依 workflows/effort-routing.md 的快速流程設定。
 - architect 是唯一 code 寫入者；其他角色唯讀。
 - 退修 follow-up 原 architect/reviewer，只傳 finding 與 delta；local→dev follow-up 同一 QA。agent 不可用或獨立反方維度才新 spawn。
 - custom agent TOML 不固定 effort；explicit spawn 參數必須來自 resolver。
@@ -59,9 +59,8 @@ state 至少記 task/product/cwd/kind/target_environment/current_stage/retry_sco
 
 ### 6. 收尾
 
-state 標 done；回報 R1–R3 證據、commit/push/dev/version、rollback 與三步複驗。另按主要功能路徑交代「改動前 vs. 改動後」：前後各有白話與專業術語，並涵蓋實際功能、效能／延遲、系統負荷、資料一致性／失敗模式與維運差異；量化宣稱附本次量測證據，未量測則明標方向性影響。若有範圍內自主決策，逐項說明原因、未採方案、優點與缺點／代價；沒有則明寫「無」。只完成 local commit 必須寫「尚未發布」。收 metrics 時傳 `--risk-lane L1` 與 resolver 的 requested main profile。
+先標 reported，使用者確認收工才標 done；回報 R1–R3 證據、commit/push/dev/version、rollback 與三步複驗。另按主要功能路徑交代「改動前 vs. 改動後」：前後各有白話與專業術語，並涵蓋實際功能、效能／延遲、系統負荷、資料一致性／失敗模式與維運差異；量化宣稱附本次量測證據，未量測則明標方向性影響。若有範圍內自主決策，逐項說明原因、未採方案、優點與缺點／代價；沒有則明寫「無」。只完成 local commit 必須寫「尚未發布」。收 metrics 時傳 `--risk-lane L1` 與 resolver 的 requested main profile。
 
 ## 三次保險絲
 
 每次失敗標記 `closer／same／worse`；前兩次皆為 `same／worse` 時，下一次必須先說明要取得的新資訊，否則直接換觀測或方法。只有零新證據、零狀態變化、同一操作原樣三次仍同結果才命中硬上限；實質修正後重驗不計次。使用者改需求時停止原任務並重新做 rapid eligibility，不改寫已凍結卡。
-

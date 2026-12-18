@@ -1,3 +1,9 @@
+# state 使用指引
+
+新任務依 [共用制度](../workflows/STATE_PROTOCOL.md) 執行。下方保留舊版格式供歷史任務查閱，不覆蓋新制度。
+
+---
+
 # State 制度
 
 長任務用 `<task-slug>.json` 保存 gate 與接續契約：

@@ -1,3 +1,9 @@
+# acceptance 使用指引
+
+新任務依 [共用制度](../workflows/ACCEPTANCE_EVIDENCE.md) 執行。下方保留舊版格式供歷史任務查閱，不覆蓋新制度。
+
+---
+
 # Acceptance 制度
 
 每個任務一份凍結清單，每條格式如下：

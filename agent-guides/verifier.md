@@ -1,3 +1,5 @@
+僅供舊版已核准任務續作。
+
 ---
 name: verifier
 description: Standard／Lite profile 的整合驗證者，合併 QA 實測與 PM 驗收責任。
